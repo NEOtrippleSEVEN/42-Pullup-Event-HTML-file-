@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>42 Wolfsburg Pull-up Challenge</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --green-42: #00babc;
+      --dark-bg: #000000;
+      --panel-bg: rgba(15, 15, 15, 0.85);
+      --panel-border: rgba(0, 186, 188, 0.3);
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0a0;
+      --accent-orange: #ff6b35;
+      --accent-purple: #7b68ee;
+      --gold: #ffd700;
+      --silver: #c0c0c0;
+      --bronze: #cd7f32;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--dark-bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 40px 20px;
+      margin-bottom: 40px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--green-42), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      letter-spacing: 2px;
+    }
+
+    .logo-42 {
+      display: inline-block;
+      font-size: 3rem;
+      color: var(--green-42);
+      font-weight: 700;
+      margin-bottom: 20px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+      animation: fadeIn 1s ease-out 0.3s both;
+    }
+
+    @media (max-width: 968px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    .panel:hover {
+      border-color: var(--green-42);
+      box-shadow: 0 8px 30px rgba(0, 186, 188, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .panel h2 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: var(--green-42);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel h2::before {
+      content: '▸';
+      color: var(--accent-orange);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--green-42);
+      box-shadow: 0 0 0 3px rgba(0, 186, 188, 0.1);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, var(--green-42), var(--accent-purple));
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 186, 188, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--green-42);
+      color: var(--green-42);
+    }
+
+    .btn-secondary:hover {
+      background: var(--green-42);
+      color: white;
+    }
+
+    /* User Info */
+    .user-info {
+      background: rgba(0, 186, 188, 0.1);
+      border: 1px solid var(--green-42);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .user-info strong {
+      color: var(--green-42);
+      font-size: 1.1rem;
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--accent-orange);
+      border-radius: 4px;
+      color: var(--accent-orange);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+      width: auto;
+    }
+
+    .logout-btn:hover {
+      background: var(--accent-orange);
+      color: white;
+    }
+
+    /* Leaderboard */
+    .leaderboard-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .tab-btn.active {
+      background: var(--green-42);
+      color: white;
+      border-color: var(--green-42);
+    }
+
+    .leaderboard-list {
+      list-style: none;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .leaderboard-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .leaderboard-list::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+
+    .leaderboard-list::-webkit-scrollbar-thumb {
+      background: var(--green-42);
+      border-radius: 4px;
+    }
+
+    .leaderboard-item {
+      display: grid;
+      grid-template-columns: 50px 1fr 80px;
+      gap: 15px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+      transition: all 0.3s ease;
+      animation: slideInRight 0.5s ease-out;
+      animation-fill-mode: both;
+    }
+
+    .leaderboard-item:hover {
+      background: rgba(0, 186, 188, 0.1);
+      border-color: var(--green-42);
+      transform: translateX(5px);
+    }
+
+    .rank {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .rank-1 {
+      color: var(--gold);
+    }
+
+    .rank-2 {
+      color: var(--silver);
+    }
+
+    .rank-3 {
+      color: var(--bronze);
+    }
+
+    .medal {
+      font-size: 2rem;
+    }
+
+    .username {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .score {
+      text-align: right;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--green-42);
+    }
+
+    /* Recent Activity */
+    .activity-list {
+      list-style: none;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .activity-item {
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 3px solid var(--green-42);
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .activity-time {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-box:hover {
+      border-color: var(--green-42);
+      transform: scale(1.05);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green-42);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Messages */
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .message.success {
+      background: rgba(0, 186, 188, 0.2);
+      border: 1px solid var(--green-42);
+      color: var(--green-42);
+    }
+
+    .message.error {
+      background: rgba(255, 107, 53, 0.2);
+      border: 1px solid var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    /* Admin Panel */
+    #adminPanel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--panel-bg);
+      border: 2px solid var(--accent-orange);
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 800px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    #adminPanel h2 {
+      color: var(--accent-orange);
+      margin-bottom: 20px;
+    }
+
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 999;
+      backdrop-filter: blur(5px);
+    }
+
+    .admin-section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .admin-section h3 {
+      color: var(--green-42);
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .data-display {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .admin-btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-btn {
+      padding: 10px 20px;
+      background: transparent;
+      border: 1px solid var(--green-42);
+      border-radius: 6px;
+      color: var(--green-42);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .admin-btn:hover {
+      background: var(--green-42);
+      color: white;
+    }
+
+    .admin-btn.danger {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .admin-btn.danger:hover {
+      background: var(--accent-orange);
+      color: white;
+    }
+
+    .close-admin {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      width: auto;
+      padding: 5px 10px;
+    }
+
+    .close-admin:hover {
+      color: var(--accent-orange);
+    }
+
+    .admin-input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .log-entry {
+      padding: 10px;
+      margin-bottom: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete-log-btn {
+      padding: 5px 10px;
+      background: transparent;
+      border: 1px solid var(--accent-orange);
+      color: var(--accent-orange);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      width: auto;
+    }
+
+    .delete-log-btn:hover {
+      background: var(--accent-orange);
+      color: white;
+    }
+
+    .admin-key-hint {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255, 107, 53, 0.2);
+      border: 1px solid var(--accent-orange);
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--accent-orange);
+      opacity: 0;
+      animation: fadeIn 0.3s ease-out 2s forwards;
+      z-index: 100;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+
+      header {
+        padding: 20px 10px;
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      .leaderboard-item {
+        grid-template-columns: 40px 1fr 70px;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .rank {
+        font-size: 1.2rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #adminPanel {
+        padding: 20px;
+        width: 95%;
+      }
+
+      .admin-btn-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="logo-42">42</div>
+      <h1>Pull-up Challenge</h1>
+      <p class="subtitle">Wolfsburg Edition</p>
+    </header>
+
+    <!-- Login/Register View -->
+    <div id="authView">
+      <div class="main-grid">
+        <div class="panel">
+          <h2>Login</h2>
+          <div id="loginMessage"></div>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginIntra">Intra Username</label>
+              <input type="text" id="loginIntra" placeholder="your-intra-name" required autocomplete="username">
+            </div>
+            <button type="submit">Login</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Register</h2>
+          <div id="registerMessage"></div>
+          <form id="registerForm">
+            <div class="form-group">
+              <label for="registerIntra">Intra Username</label>
+              <input type="text" id="registerIntra" placeholder="your-intra-name" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="registerName">Full Name</label>
+              <input type="text" id="registerName" placeholder="John Doe" required autocomplete="name">
+            </div>
+            <button type="submit">Register</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Public Leaderboard -->
+      <div class="panel">
+        <h2>Leaderboard</h2>
+        <div class="leaderboard-tabs">
+          <button class="tab-btn active" data-period="monthly">Monthly</button>
+          <button class="tab-btn" data-period="quarterly">Quarterly</button>
+          <button class="tab-btn" data-period="alltime">All Time</button>
+        </div>
+        <ul id="publicLeaderboard" class="leaderboard-list"></ul>
+      </div>
+    </div>
+
+    <!-- Main App View (after login) -->
+    <div id="appView" class="hidden">
+      <div class="user-info">
+        <div>
+          <strong id="userNameDisplay"></strong>
+          <div class="activity-time">Logged in</div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+
+      <div class="main-grid">
+        <!-- Log Pull-ups -->
+        <div class="panel">
+          <h2>Log Pull-ups</h2>
+          <div id="logMessage"></div>
+          <form id="logForm">
+            <div class="form-group">
+              <label for="pullupCount">Number of Pull-ups</label>
+              <input type="number" id="pullupCount" min="1" max="999" placeholder="0" required>
+            </div>
+            <div class="form-group">
+              <label for="witnessIntra">Witness (Intra Username)</label>
+              <input type="text" id="witnessIntra" placeholder="witness-intra-name" required>
+            </div>
+            <button type="submit">Submit Pull-ups</button>
+          </form>
+
+          <!-- Personal Stats -->
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-value" id="userMonthly">0</span>
+              <span class="stat-label">Monthly</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value" id="userQuarterly">0</span>
+              <span class="stat-label">Quarterly</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value" id="userAllTime">0</span>
+              <span class="stat-label">All Time</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="panel">
+          <h2>Leaderboard</h2>
+          <div class="leaderboard-tabs">
+            <button class="tab-btn active" data-period="monthly">Monthly</button>
+            <button class="tab-btn" data-period="quarterly">Quarterly</button>
+            <button class="tab-btn" data-period="alltime">All Time</button>
+          </div>
+          <ul id="leaderboard" class="leaderboard-list"></ul>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="panel">
+        <h2>Recent Activity</h2>
+        <ul id="recentActivity" class="activity-list"></ul>
+      </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginOverlay" class="admin-overlay hidden"></div>
+    <div id="adminLoginModal" class="hidden"
+      style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--panel-bg); border: 2px solid var(--accent-orange); border-radius: 12px; padding: 40px; max-width: 400px; width: 90%; z-index: 1001; backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);">
+      <h2 style="color: var(--accent-orange); margin-bottom: 20px; text-align: center;">🔒 Admin Access</h2>
+      <div id="adminLoginError" style="margin-bottom: 15px;"></div>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" placeholder="Enter admin password" required autocomplete="off">
+        </div>
+        <button type="submit">Unlock Admin Panel</button>
+        <button type="button" class="btn-secondary" id="cancelAdminLogin" style="margin-top: 10px;">Cancel</button>
+      </form>
+      <p style="margin-top: 20px; font-size: 0.8rem; color: var(--text-secondary); text-align: center;">
+        Default password: <code
+          style="background: rgba(0,0,0,0.5); padding: 2px 6px; border-radius: 3px;">admin42</code>
+      </p>
+    </div>
+
+    <!-- Admin Panel (hidden by default) -->
+    <div id="adminOverlay" class="admin-overlay hidden"></div>
+    <div id="adminPanel" class="hidden">
+      <button class="close-admin" id="closeAdmin">✕</button>
+      <h2>🔧 Admin Panel</h2>
+
+      <!-- View All Data -->
+      <div class="admin-section">
+        <h3>📊 All Data</h3>
+        <div class="admin-btn-group">
+          <button class="admin-btn" id="viewUsersBtn">View Users</button>
+          <button class="admin-btn" id="viewLogsBtn">View Logs</button>
+          <button class="admin-btn" id="downloadDataBtn">Download JSON</button>
+        </div>
+        <div id="dataDisplay" class="data-display hidden"></div>
+      </div>
+
+      <!-- Manage Logs -->
+      <div class="admin-section">
+        <h3>📝 Manage Logs</h3>
+        <div id="logsList"></div>
+      </div>
+
+      <!-- Add Manual Entry -->
+      <div class="admin-section">
+        <h3>➕ Add Manual Entry</h3>
+        <input type="text" id="adminIntra" class="admin-input" placeholder="Intra Username">
+        <input type="number" id="adminCount" class="admin-input" placeholder="Pull-up Count" min="1">
+        <input type="text" id="adminWitness" class="admin-input" placeholder="Witness">
+        <div class="admin-btn-group">
+          <button class="admin-btn" id="addManualEntry">Add Entry</button>
+        </div>
+      </div>
+
+      <!-- Import/Export -->
+      <div class="admin-section">
+        <h3>💾 Import Data</h3>
+        <textarea id="importData" class="admin-input" rows="4"
+          placeholder='Paste JSON data here (format: {"users": {...}, "logs": [...]})'></textarea>
+        <div class="admin-btn-group">
+          <button class="admin-btn" id="importDataBtn">Import Data</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-key-hint">Press Ctrl+Shift+A for Admin Panel</div>
+  </div>
+
+  <script>
+    // ==================== BACKGROUND STARS ====================
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Star {
+      constructor() {
+        this.x = Math.random() * w;
+        this.y = Math.random() * h;
+        this.baseSize = Math.random() * 1.2 + 0.4;
+        this.phase = Math.random() * Math.PI * 2;
+        this.speed = Math.random() * 0.0008 + 0.0004;
+      }
+
+      update(time) {
+        const t = time * this.speed + this.phase;
+        this.opacity = 0.18 + Math.sin(t) * 0.42;
+        this.currentSize = this.baseSize * (0.7 + this.opacity * 0.6);
+      }
+
+      draw() {
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = '#00babc';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.currentSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const starCount = Math.min(180, Math.floor((w * h) / 18000));
+    const stars = [];
+    for (let i = 0; i < starCount; i++) {
+      stars.push(new Star());
+    }
+
+    let time = 0;
+    function animate() {
+      ctx.fillStyle = 'rgba(0,0,0,0.96)';
+      ctx.fillRect(0, 0, w, h);
+      time += 16;
+      stars.forEach(star => {
+        star.update(time);
+        star.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ==================== APP LOGIC ====================
+
+    // Storage keys
+    const STORAGE_KEYS = {
+      USERS: 'pullup_users',
+      LOGS: 'pullup_logs',
+      CURRENT_USER: 'pullup_current_user'
+    };
+
+    // Get current month/quarter
+    function getCurrentPeriod() {
+      const now = new Date();
+      const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const quarter = `${now.getFullYear()}-Q${Math.floor(now.getMonth() / 3) + 1}`;
+      return { month, quarter };
+    }
+
+    // Storage helpers
+    function getFromStorage(key) {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : null;
+    }
+
+    function saveToStorage(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    // Initialize storage
+    function initStorage() {
+      if (!getFromStorage(STORAGE_KEYS.USERS)) {
+        saveToStorage(STORAGE_KEYS.USERS, {});
+      }
+      if (!getFromStorage(STORAGE_KEYS.LOGS)) {
+        saveToStorage(STORAGE_KEYS.LOGS, []);
+      }
+    }
+
+    // User management
+    function registerUser(intraName, fullName) {
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      if (users[intraName]) {
+        return { success: false, message: 'Username already exists!' };
+      }
+      users[intraName] = {
+        fullName,
+        intraName,
+        registeredAt: new Date().toISOString()
+      };
+      saveToStorage(STORAGE_KEYS.USERS, users);
+      return { success: true, message: 'Registration successful!' };
+    }
+
+    function loginUser(intraName) {
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      if (!users[intraName]) {
+        return { success: false, message: 'User not found!' };
+      }
+      saveToStorage(STORAGE_KEYS.CURRENT_USER, intraName);
+      return { success: true, user: users[intraName] };
+    }
+
+    function getCurrentUser() {
+      const intraName = getFromStorage(STORAGE_KEYS.CURRENT_USER);
+      if (!intraName) return null;
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      return users[intraName] || null;
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      showAuthView();
+    }
+
+    // Log pull-ups
+    function logPullups(intraName, count, witness) {
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const { month, quarter } = getCurrentPeriod();
+
+      logs.push({
+        intraName,
+        count: parseInt(count),
+        witness,
+        timestamp: new Date().toISOString(),
+        month,
+        quarter
+      });
+
+      saveToStorage(STORAGE_KEYS.LOGS, logs);
+      return { success: true, message: `${count} pull-ups logged successfully!` };
+    }
+
+    // Calculate scores
+    function calculateScores(period) {
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      const { month, quarter } = getCurrentPeriod();
+      const scores = {};
+
+      logs.forEach(log => {
+        if (period === 'monthly' && log.month !== month) return;
+        if (period === 'quarterly' && log.quarter !== quarter) return;
+
+        if (!scores[log.intraName]) {
+          scores[log.intraName] = {
+            intraName: log.intraName,
+            fullName: users[log.intraName]?.fullName || log.intraName,
+            total: 0
+          };
+        }
+        scores[log.intraName].total += log.count;
+      });
+
+      return Object.values(scores).sort((a, b) => b.total - a.total);
+    }
+
+    // Get user stats
+    function getUserStats(intraName) {
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const { month, quarter } = getCurrentPeriod();
+      const stats = { monthly: 0, quarterly: 0, alltime: 0 };
+
+      logs.forEach(log => {
+        if (log.intraName !== intraName) return;
+
+        stats.alltime += log.count;
+        if (log.quarter === quarter) stats.quarterly += log.count;
+        if (log.month === month) stats.monthly += log.count;
+      });
+
+      return stats;
+    }
+
+    // Get recent activity
+    function getRecentActivity(limit = 10) {
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+
+      return logs
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, limit)
+        .map(log => ({
+          ...log,
+          fullName: users[log.intraName]?.fullName || log.intraName
+        }));
+    }
+
+    // ==================== UI FUNCTIONS ====================
+
+    function showMessage(elementId, message, isError = false) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = `<div class="message ${isError ? 'error' : 'success'}">${message}</div>`;
+      setTimeout(() => el.innerHTML = '', 5000);
+    }
+
+    function showAuthView() {
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+      renderPublicLeaderboard('monthly');
+    }
+
+    function showAppView(user) {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userNameDisplay').textContent = user.fullName;
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const user = getCurrentUser();
+      if (!user) {
+        showAuthView();
+        return;
+      }
+
+      const stats = getUserStats(user.intraName);
+      document.getElementById('userMonthly').textContent = stats.monthly;
+      document.getElementById('userQuarterly').textContent = stats.quarterly;
+      document.getElementById('userAllTime').textContent = stats.alltime;
+
+      renderLeaderboard('monthly');
+      renderRecentActivity();
+    }
+
+    function renderLeaderboard(period) {
+      const scores = calculateScores(period);
+      const leaderboardEl = document.getElementById('leaderboard');
+
+      if (scores.length === 0) {
+        leaderboardEl.innerHTML = '<li class="activity-item">No data yet. Be the first!</li>';
+        return;
+      }
+
+      leaderboardEl.innerHTML = scores.map((entry, index) => {
+        const rank = index + 1;
+        const rankClass = rank <= 3 ? `rank-${rank}` : '';
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
+
+        return `
+          <li class="leaderboard-item" style="animation-delay: ${index * 0.05}s">
+            <div class="rank ${rankClass}">${medal || rank}</div>
+            <div class="username">${entry.fullName}</div>
+            <div class="score">${entry.total}</div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderPublicLeaderboard(period) {
+      const scores = calculateScores(period);
+      const leaderboardEl = document.getElementById('publicLeaderboard');
+
+      if (scores.length === 0) {
+        leaderboardEl.innerHTML = '<li class="activity-item">No data yet. Be the first!</li>';
+        return;
+      }
+
+      leaderboardEl.innerHTML = scores.slice(0, 10).map((entry, index) => {
+        const rank = index + 1;
+        const rankClass = rank <= 3 ? `rank-${rank}` : '';
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
+
+        return `
+          <li class="leaderboard-item" style="animation-delay: ${index * 0.05}s">
+            <div class="rank ${rankClass}">${medal || rank}</div>
+            <div class="username">${entry.fullName}</div>
+            <div class="score">${entry.total}</div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderRecentActivity() {
+      const activity = getRecentActivity();
+      const activityEl = document.getElementById('recentActivity');
+
+      if (activity.length === 0) {
+        activityEl.innerHTML = '<li class="activity-item">No activity yet</li>';
+        return;
+      }
+
+      activityEl.innerHTML = activity.map(log => {
+        const date = new Date(log.timestamp);
+        const timeStr = date.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        return `
+          <li class="activity-item">
+            <strong>${log.fullName}</strong> logged <strong>${log.count}</strong> pull-ups
+            <div class="activity-time">Witnessed by ${log.witness} • ${timeStr}</div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+
+    // Register form
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const intraName = document.getElementById('registerIntra').value.trim();
+      const fullName = document.getElementById('registerName').value.trim();
+
+      const result = registerUser(intraName, fullName);
+      showMessage('registerMessage', result.message, !result.success);
+
+      if (result.success) {
+        e.target.reset();
+        // Auto-login after registration
+        setTimeout(() => {
+          const loginResult = loginUser(intraName);
+          if (loginResult.success) {
+            showAppView(loginResult.user);
+          }
+        }, 1000);
+      }
+    });
+
+    // Login form
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const intraName = document.getElementById('loginIntra').value.trim();
+
+      const result = loginUser(intraName);
+      showMessage('loginMessage', result.message, !result.success);
+
+      if (result.success) {
+        showAppView(result.user);
+        e.target.reset();
+      }
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    // Log pull-ups form
+    document.getElementById('logForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const count = document.getElementById('pullupCount').value;
+      const witness = document.getElementById('witnessIntra').value.trim();
+
+      const result = logPullups(user.intraName, count, witness);
+      showMessage('logMessage', result.message, !result.success);
+
+      if (result.success) {
+        e.target.reset();
+        updateDashboard();
+      }
+    });
+
+    // Leaderboard tabs (logged in)
+    document.querySelectorAll('#appView .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#appView .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLeaderboard(btn.dataset.period);
+      });
+    });
+
+    // Public leaderboard tabs
+    document.querySelectorAll('#authView .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#authView .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPublicLeaderboard(btn.dataset.period);
+      });
+    });
+
+    // ==================== ADMIN FUNCTIONS ====================
+
+    // Admin password (change this to your desired password)
+    const ADMIN_PASSWORD = 'Admin42';
+    const ADMIN_SESSION_KEY = 'pullup_admin_session';
+    const ADMIN_TIMEOUT = 5 * 60 * 1000; // 10 minutes in milliseconds (change the 10 to whatever you want)
+    let adminInactivityTimer = null;
+
+    // Check if admin is already authenticated in this session
+    function isAdminAuthenticated() {
+      const session = sessionStorage.getItem(ADMIN_SESSION_KEY);
+      const timestamp = sessionStorage.getItem(ADMIN_SESSION_KEY + '_time');
+
+      if (session === 'authenticated' && timestamp) {
+        const elapsed = Date.now() - parseInt(timestamp);
+        if (elapsed < ADMIN_TIMEOUT) {
+          // Reset the timer
+          resetAdminInactivityTimer();
+          return true;
+        } else {
+          // Session expired
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+          sessionStorage.removeItem(ADMIN_SESSION_KEY + '_time');
+          return false;
+        }
+      }
+      return false;
+    }
+
+    // Show admin login modal
+    function showAdminLogin() {
+      document.getElementById('adminLoginModal').classList.remove('hidden');
+      document.getElementById('adminLoginOverlay').classList.remove('hidden');
+      document.getElementById('adminPassword').focus();
+    }
+
+    // Hide admin login modal
+    function hideAdminLogin() {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+      document.getElementById('adminLoginOverlay').classList.add('hidden');
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('adminLoginError').innerHTML = '';
+    }
+
+    // Verify admin password
+    function verifyAdminPassword(password) {
+      return password === ADMIN_PASSWORD;
+    }
+
+    // Toggle admin panel
+    function toggleAdminPanel() {
+      // Check if already authenticated in this session
+      if (isAdminAuthenticated()) {
+        const panel = document.getElementById('adminPanel');
+        const overlay = document.getElementById('adminOverlay');
+        const isHidden = panel.classList.contains('hidden');
+
+        if (isHidden) {
+          panel.classList.remove('hidden');
+          overlay.classList.remove('hidden');
+          renderLogsList();
+        } else {
+          panel.classList.add('hidden');
+          overlay.classList.add('hidden');
+          document.getElementById('dataDisplay').classList.add('hidden');
+        }
+      } else {
+        // Show login modal
+        showAdminLogin();
+      }
+    }
+
+    // Open admin panel after successful login
+    function openAdminPanel() {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
+      sessionStorage.setItem(ADMIN_SESSION_KEY + '_time', Date.now().toString());
+      resetAdminInactivityTimer();
+      hideAdminLogin();
+      const panel = document.getElementById('adminPanel');
+      const overlay = document.getElementById('adminOverlay');
+      panel.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      renderLogsList();
+    }
+
+    // Reset admin inactivity timer
+    function resetAdminInactivityTimer() {
+      // Clear existing timer
+      if (adminInactivityTimer) {
+        clearTimeout(adminInactivityTimer);
+      }
+
+      // Set new timer
+      adminInactivityTimer = setTimeout(() => {
+        // Auto-logout after timeout
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        sessionStorage.removeItem(ADMIN_SESSION_KEY + '_time');
+        closeAdminPanel();
+        alert('Admin session expired due to inactivity. Please log in again.');
+      }, ADMIN_TIMEOUT);
+
+      // Update timestamp
+      if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'authenticated') {
+        sessionStorage.setItem(ADMIN_SESSION_KEY + '_time', Date.now().toString());
+      }
+    }
+
+    // Close admin panel
+    function closeAdminPanel() {
+      const panel = document.getElementById('adminPanel');
+      const overlay = document.getElementById('adminOverlay');
+      panel.classList.add('hidden');
+      overlay.classList.add('hidden');
+      document.getElementById('dataDisplay').classList.add('hidden');
+    }
+
+    // View data functions
+    function viewUsers() {
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      const display = document.getElementById('dataDisplay');
+      display.textContent = JSON.stringify(users, null, 2);
+      display.classList.remove('hidden');
+    }
+
+    function viewLogs() {
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const display = document.getElementById('dataDisplay');
+      display.textContent = JSON.stringify(logs, null, 2);
+      display.classList.remove('hidden');
+    }
+
+    function downloadData() {
+      const data = {
+        users: getFromStorage(STORAGE_KEYS.USERS),
+        logs: getFromStorage(STORAGE_KEYS.LOGS),
+        exportedAt: new Date().toISOString()
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pullup-challenge-data-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      alert('Data downloaded successfully!');
+    }
+
+    // Render logs list with delete buttons
+    function renderLogsList() {
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      const listEl = document.getElementById('logsList');
+
+      if (logs.length === 0) {
+        listEl.innerHTML = '<p style="color: var(--text-secondary);">No logs yet</p>';
+        return;
+      }
+
+      listEl.innerHTML = logs
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .map((log, index) => {
+          const date = new Date(log.timestamp).toLocaleString();
+          const userName = users[log.intraName]?.fullName || log.intraName;
+
+          return `
+            <div class="log-entry">
+              <div>
+                <strong>${userName}</strong> - ${log.count} pull-ups
+                <br><span style="font-size: 0.75rem; color: var(--text-secondary);">
+                  ${date} | Witness: ${log.witness}
+                </span>
+              </div>
+              <button class="delete-log-btn" data-index="${index}">Delete</button>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Add delete event listeners
+      listEl.querySelectorAll('.delete-log-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.index);
+          deleteLog(index);
+        });
+      });
+    }
+
+    // Delete specific log
+    function deleteLog(index) {
+      if (!confirm('Delete this log entry?')) return;
+
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const sortedLogs = logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      sortedLogs.splice(index, 1);
+
+      saveToStorage(STORAGE_KEYS.LOGS, sortedLogs);
+      renderLogsList();
+      updateDashboard();
+      alert('Log deleted successfully!');
+    }
+
+    // Add manual entry
+    function addManualEntry() {
+      const intraName = document.getElementById('adminIntra').value.trim();
+      const count = document.getElementById('adminCount').value;
+      const witness = document.getElementById('adminWitness').value.trim();
+
+      if (!intraName || !count || !witness) {
+        alert('Please fill all fields!');
+        return;
+      }
+
+      const users = getFromStorage(STORAGE_KEYS.USERS);
+      if (!users[intraName]) {
+        alert('User not found! Please register the user first.');
+        return;
+      }
+
+      const result = logPullups(intraName, count, witness);
+      if (result.success) {
+        document.getElementById('adminIntra').value = '';
+        document.getElementById('adminCount').value = '';
+        document.getElementById('adminWitness').value = '';
+        renderLogsList();
+        updateDashboard();
+        alert('Manual entry added successfully!');
+      }
+    }
+
+    // Reset functions
+    function resetMonthly() {
+      if (!confirm('Reset all monthly data? This will delete logs from the current month.')) return;
+
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const { month } = getCurrentPeriod();
+      const filtered = logs.filter(log => log.month !== month);
+
+      saveToStorage(STORAGE_KEYS.LOGS, filtered);
+      renderLogsList();
+      updateDashboard();
+      alert('Monthly data reset!');
+    }
+
+    function resetQuarterly() {
+      if (!confirm('Reset all quarterly data? This will delete logs from the current quarter.')) return;
+
+      const logs = getFromStorage(STORAGE_KEYS.LOGS);
+      const { quarter } = getCurrentPeriod();
+      const filtered = logs.filter(log => log.quarter !== quarter);
+
+      saveToStorage(STORAGE_KEYS.LOGS, filtered);
+      renderLogsList();
+      updateDashboard();
+      alert('Quarterly data reset!');
+    }
+
+    function clearAllLogs() {
+      if (!confirm('⚠️ Clear ALL logs? This cannot be undone!')) return;
+      if (!confirm('Are you ABSOLUTELY sure? All pull-up history will be lost!')) return;
+
+      saveToStorage(STORAGE_KEYS.LOGS, []);
+      renderLogsList();
+      updateDashboard();
+      alert('All logs cleared!');
+    }
+
+    function clearEverything() {
+      if (!confirm('⚠️⚠️⚠️ DELETE EVERYTHING? All users and logs will be permanently deleted!')) return;
+      if (!confirm('FINAL WARNING: This will erase all data. Type YES in the next prompt to confirm.')) {
+        return;
+      }
+      const confirmation = prompt('Type YES to delete everything:');
+      if (confirmation !== 'YES') {
+        alert('Cancelled.');
+        return;
+      }
+
+      localStorage.clear();
+      initStorage();
+      logout();
+      alert('All data cleared! Starting fresh.');
+      toggleAdminPanel();
+    }
+
+    // Import data
+    function importData() {
+      const jsonText = document.getElementById('importData').value.trim();
+      if (!jsonText) {
+        alert('Please paste JSON data first!');
+        return;
+      }
+
+      try {
+        const data = JSON.parse(jsonText);
+
+        if (!data.users || !data.logs) {
+          alert('Invalid format! Need both "users" and "logs" fields.');
+          return;
+        }
+
+        if (!confirm('Import this data? It will overwrite existing data.')) return;
+
+        saveToStorage(STORAGE_KEYS.USERS, data.users);
+        saveToStorage(STORAGE_KEYS.LOGS, data.logs);
+
+        document.getElementById('importData').value = '';
+        renderLogsList();
+        updateDashboard();
+        alert('Data imported successfully!');
+      } catch (error) {
+        alert('Invalid JSON format! Please check your data.');
+        console.error(error);
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+
+    // ==================== ADMIN PANEL EVENT LISTENERS ====================
+
+    // Admin login form
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const password = document.getElementById('adminPassword').value;
+
+      if (verifyAdminPassword(password)) {
+        openAdminPanel();
+      } else {
+        const errorEl = document.getElementById('adminLoginError');
+        errorEl.innerHTML = '<div class="message error">Incorrect password!</div>';
+        setTimeout(() => errorEl.innerHTML = '', 3000);
+        document.getElementById('adminPassword').value = '';
+      }
+    });
+
+    // Track admin activity to reset timer
+    document.getElementById('adminPanel').addEventListener('click', () => {
+      if (isAdminAuthenticated()) {
+        resetAdminInactivityTimer();
+      }
+    });
+    // Cancel admin login
+    document.getElementById('cancelAdminLogin').addEventListener('click', hideAdminLogin);
+    document.getElementById('adminLoginOverlay').addEventListener('click', hideAdminLogin);
+
+    // Keyboard shortcut: Ctrl+Shift+A
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+        e.preventDefault();
+        toggleAdminPanel();
+      }
+    });
+
+    // Close admin panel
+    document.getElementById('closeAdmin').addEventListener('click', closeAdminPanel);
+    document.getElementById('adminOverlay').addEventListener('click', closeAdminPanel);
+
+    // View data buttons
+    document.getElementById('viewUsersBtn').addEventListener('click', viewUsers);
+    document.getElementById('viewLogsBtn').addEventListener('click', viewLogs);
+    document.getElementById('downloadDataBtn').addEventListener('click', downloadData);
+
+    // Add manual entry
+    document.getElementById('addManualEntry').addEventListener('click', addManualEntry);
+
+    // Reset buttons
+    document.getElementById('resetMonthlyBtn').addEventListener('click', resetMonthly);
+    document.getElementById('resetQuarterlyBtn').addEventListener('click', resetQuarterly);
+    document.getElementById('clearAllLogsBtn').addEventListener('click', clearAllLogs);
+    document.getElementById('clearAllDataBtn').addEventListener('click', clearEverything);
+
+    // Import button
+    document.getElementById('importDataBtn').addEventListener('click', importData);
+
+    initStorage();
+
+    // Check if user is already logged in
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      showAppView(currentUser);
+    } else {
+      showAuthView();
+    }
+  </script>
+</body>
+
+</html>
